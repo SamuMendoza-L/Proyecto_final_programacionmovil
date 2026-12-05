@@ -51,3 +51,10 @@ app.*.map.json
 private/
 FixError/
 
+
+# Firebase configuration generated locally (do not commit)
+/android/app/google-services.json
+/lib/firebase_options.dart
+
+# Android build outputs
+/android/build/
