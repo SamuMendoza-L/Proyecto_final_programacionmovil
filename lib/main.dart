@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'data/repositories/firebase_auth_repository.dart';
+import 'data/repositories/firestore_finance_repository.dart';
 import 'firebase_options.dart';
 import 'pantallas/auth_gate.dart';
 
@@ -17,9 +18,13 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repository = FirebaseAuthRepository();
+    final financeRepository = FirestoreFinanceRepository();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: AuthGate(repository: repository),
+      home: AuthGate(
+        repository: repository,
+        financeRepository: financeRepository,
+      ),
     );
   }
 }

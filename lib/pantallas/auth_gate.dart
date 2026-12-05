@@ -2,13 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../domain/entities/flow_cash_user.dart';
 import '../domain/repositories/auth_repository.dart';
+import '../domain/repositories/finance_repository.dart';
 import 'Dashboard.dart';
 import 'Login.dart';
 
 class AuthGate extends StatefulWidget {
-  const AuthGate({required this.repository, super.key});
+  const AuthGate({
+    required this.repository,
+    required this.financeRepository,
+    super.key,
+  });
 
   final AuthRepository repository;
+  final FinanceRepository financeRepository;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -69,6 +75,7 @@ class _AuthGateState extends State<AuthGate> {
         return DashboardScreen(
           currentUser: user,
           onSignOut: widget.repository.signOut,
+          financeRepository: widget.financeRepository,
         );
       },
     );

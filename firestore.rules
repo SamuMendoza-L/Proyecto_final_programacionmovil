@@ -27,6 +27,43 @@ service cloud.firestore {
           .hasOnly(['displayName'])
         && request.resource.data.displayName is string;
       allow delete: if false;
+
+      match /transactions/{transactionId} {
+        allow read: if ownsProfile(userId);
+        allow create: if ownsProfile(userId)
+          && request.resource.data.keys().hasOnly([
+            'kind', 'amount', 'currency', 'category', 'description',
+            'occurredAt', 'createdAt'
+          ])
+          && request.resource.data.kind in ['income', 'expense']
+          && request.resource.data.amount is number
+          && request.resource.data.amount > 0
+          && request.resource.data.currency == 'COP'
+          && request.resource.data.category is string
+          && request.resource.data.description is string
+          && request.resource.data.occurredAt is timestamp
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      match /debts/{debtId} {
+        allow read: if ownsProfile(userId);
+        allow create: if ownsProfile(userId)
+          && request.resource.data.keys().hasOnly([
+            'title', 'amount', 'currency', 'dueDate', 'description',
+            'status', 'createdAt'
+          ])
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > 0
+          && request.resource.data.amount is number
+          && request.resource.data.amount > 0
+          && request.resource.data.currency == 'COP'
+          && request.resource.data.dueDate is timestamp
+          && request.resource.data.description is string
+          && request.resource.data.status == 'active'
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
     }
   }
 }

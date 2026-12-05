@@ -1,25 +1,33 @@
 import 'package:flutter/material.dart';
 
+import '../domain/entities/finance_transaction.dart';
+import '../domain/repositories/finance_repository.dart';
+
 class RecordExpenseScreen extends StatefulWidget {
-  const RecordExpenseScreen({super.key});
+  const RecordExpenseScreen({
+    required this.userId,
+    required this.repository,
+    super.key,
+  });
+
+  final String userId;
+  final FinanceRepository repository;
 
   @override
   State<RecordExpenseScreen> createState() => _RecordExpenseScreenState();
 }
 
 class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
-  final TextEditingController montoController = TextEditingController(
-    text: '385.50',
-  );
+  final TextEditingController montoController = TextEditingController();
   final TextEditingController categoriaController = TextEditingController(
-    text: 'Viajes y comidas',
+    text: 'Otro',
   );
-  final TextEditingController descripcionController = TextEditingController(
-    text: 'Cena de equipo en Nobu Downtown',
-  );
+  final TextEditingController descripcionController = TextEditingController();
   final TextEditingController fechaController = TextEditingController(
-    text: 'Hoy, 24 de octubre',
+    text: _formatDate(DateTime.now()),
   );
+  DateTime _occurredAt = DateTime.now();
+  bool _saving = false;
 
   static const Color fondo = Color(0xFF0D1322);
   static const Color tarjeta = Color(0xFF1A1F2F);
@@ -91,7 +99,7 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
                 width: double.infinity,
                 height: 62,
                 child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: _saving ? null : _saveExpense,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: verde,
                     foregroundColor: fondo,
@@ -120,6 +128,60 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
         ),
       ),
     );
+  }
+
+  static String _formatDate(DateTime date) =>
+      '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+
+  Future<void> _selectDate() async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _occurredAt,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now().add(const Duration(days: 3650)),
+    );
+    if (date == null || !mounted) return;
+    setState(() {
+      _occurredAt = date;
+      fechaController.text = _formatDate(date);
+    });
+  }
+
+  Future<void> _saveExpense() async {
+    final amount = double.tryParse(
+      montoController.text.replaceAll(',', '').replaceAll('\$', '').trim(),
+    );
+    if (amount == null || amount <= 0) {
+      _showMessage('Ingresa un monto mayor que cero.');
+      return;
+    }
+    if (categoriaController.text.trim().isEmpty) {
+      _showMessage('Escribe una categoría para el gasto.');
+      return;
+    }
+
+    setState(() => _saving = true);
+    try {
+      await widget.repository.addTransaction(
+        widget.userId,
+        kind: TransactionKind.expense,
+        amount: amount,
+        category: categoriaController.text,
+        description: descripcionController.text,
+        occurredAt: _occurredAt,
+      );
+      if (mounted) Navigator.pop(context, true);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _saving = false);
+        _showMessage('No se pudo guardar el gasto. Revisa tu conexión.');
+      }
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Widget _tarjetaMonto() {
@@ -153,7 +215,7 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Text(
-                  'USD (\$)  ⌄',
+                  'COP (\$)',
                   style: TextStyle(color: secundario),
                 ),
               ),
@@ -323,6 +385,8 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
               Expanded(
                 child: TextField(
                   controller: fechaController,
+                  readOnly: true,
+                  onTap: _selectDate,
                   style: const TextStyle(color: Colors.white, fontSize: 14),
                   decoration: const InputDecoration(border: InputBorder.none),
                 ),
