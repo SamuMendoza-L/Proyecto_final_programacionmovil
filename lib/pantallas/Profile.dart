@@ -187,57 +187,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required String titulo,
     required String descripcion,
     required VoidCallback onTap,
-  }) {
-    return Card(
-      color: tarjeta,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: tarjetaOscura,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icono, color: verde),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      titulo,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      descripcion,
-                      style: const TextStyle(color: secundario, fontSize: 13),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right, color: secundario),
-            ],
-          ),
+  }) => Card(
+    color: tarjeta,
+    margin: EdgeInsets.zero,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+    child: ListTile(
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+      leading: Container(
+        width: 46,
+        height: 46,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(
+          color: tarjetaOscura,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icono, color: verde),
+      ),
+      title: Text(
+        titulo,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 17,
+          fontWeight: FontWeight.bold,
         ),
       ),
-    );
-  }
-
+      subtitle: Text(
+        descripcion,
+        style: const TextStyle(color: secundario, fontSize: 13),
+      ),
+      trailing: const Icon(Icons.chevron_right, color: secundario),
+    ),
+  );
   Future<void> _openAccount() async {
     final updatedName = await Navigator.push<String>(
       context,
