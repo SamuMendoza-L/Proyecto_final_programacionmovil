@@ -78,6 +78,22 @@ class FirebaseAuthRepository implements AuthRepository {
       _auth.sendPasswordResetEmail(email: email.trim());
 
   @override
+  Future<void> updateDisplayName(String displayName) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw StateError('Debes iniciar sesión para actualizar tu perfil.');
+    }
+    final name = displayName.trim();
+    if (name.isEmpty) {
+      throw ArgumentError.value(displayName, 'displayName');
+    }
+    await user.updateDisplayName(name);
+    await _firestore.collection('users').doc(user.uid).update({
+      'displayName': name,
+    });
+  }
+
+  @override
   Future<void> signOut() => _auth.signOut();
 
   Future<FlowCashUser> _readOrCreateProfile(

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../domain/entities/finance_debt.dart';
 import '../domain/entities/finance_transaction.dart';
 import '../domain/entities/flow_cash_user.dart';
+import '../domain/repositories/auth_repository.dart';
 import '../domain/repositories/finance_repository.dart';
+import '../domain/repositories/user_preferences_repository.dart';
 import 'List_debts.dart';
 import 'Profile.dart';
 import 'Record_expense.dart';
@@ -14,12 +16,16 @@ class DashboardScreen extends StatelessWidget {
     required this.currentUser,
     required this.onSignOut,
     required this.financeRepository,
+    required this.authRepository,
+    required this.preferencesRepository,
     super.key,
   });
 
   final FlowCashUser currentUser;
   final Future<void> Function() onSignOut;
   final FinanceRepository financeRepository;
+  final AuthRepository authRepository;
+  final UserPreferencesRepository preferencesRepository;
 
   static const Color fondo = Color(0xFF0D1322);
   static const Color tarjeta = Color(0xFF1A1F2F);
@@ -73,6 +79,8 @@ class DashboardScreen extends StatelessWidget {
                 MaterialPageRoute(
                   builder: (context) => ProfileScreen(
                     currentUser: currentUser,
+                    authRepository: authRepository,
+                    preferencesRepository: preferencesRepository,
                     onSignOut: onSignOut,
                   ),
                 ),
@@ -234,6 +242,8 @@ class DashboardScreen extends StatelessWidget {
               MaterialPageRoute(
                 builder: (context) => ProfileScreen(
                   currentUser: currentUser,
+                  authRepository: authRepository,
+                  preferencesRepository: preferencesRepository,
                   onSignOut: onSignOut,
                 ),
               ),
