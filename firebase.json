@@ -1,0 +1,24 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "flowcash-88543",
+          "appId": "1:718572886167:android:1246eb22b50c9a068c71d2",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "flowcash-88543",
+          "configurations": {
+            "android": "1:718572886167:android:1246eb22b50c9a068c71d2"
+          }
+        }
+      }
+    }
+  }
+}

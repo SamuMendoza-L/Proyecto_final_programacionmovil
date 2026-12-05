@@ -1,7 +1,32 @@
 import 'package:flutter/material.dart';
 
-class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+import '../domain/entities/flow_cash_user.dart';
+import '../domain/repositories/auth_repository.dart';
+import '../domain/repositories/user_preferences_repository.dart';
+import 'account_settings.dart';
+import 'preferences_settings.dart';
+import 'security_settings.dart';
+
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({
+    required this.currentUser,
+    required this.authRepository,
+    required this.preferencesRepository,
+    required this.onSignOut,
+    super.key,
+  });
+
+  final FlowCashUser currentUser;
+  final AuthRepository authRepository;
+  final UserPreferencesRepository preferencesRepository;
+  final Future<void> Function() onSignOut;
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  late String _displayName = widget.currentUser.displayName;
 
   static const Color fondo = Color(0xFF0D1322);
   static const Color tarjeta = Color(0xFF1A1F2F);
@@ -11,6 +36,14 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final initials = _displayName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .take(2)
+        .map((part) => part.isEmpty ? '' : part[0])
+        .join()
+        .toUpperCase();
+
     return Scaffold(
       backgroundColor: fondo,
       appBar: AppBar(
@@ -48,8 +81,8 @@ class ProfileScreen extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(color: verde, width: 3),
                       ),
-                      child: const Text(
-                        'AC',
+                      child: Text(
+                        initials,
                         style: TextStyle(
                           color: verde,
                           fontSize: 28,
@@ -58,8 +91,8 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
-                      'Alexandra Chen',
+                    Text(
+                      _displayName,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 24,
@@ -67,8 +100,8 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'alexandra.chen@flowcash.io',
+                    Text(
+                      widget.currentUser.email,
                       style: TextStyle(color: secundario, fontSize: 15),
                     ),
                     const SizedBox(height: 18),
@@ -81,8 +114,8 @@ class ProfileScreen extends StatelessWidget {
                         color: tarjetaOscura,
                         borderRadius: BorderRadius.circular(18),
                       ),
-                      child: const Text(
-                        'Miembro FlowCash',
+                      child: Text(
+                        widget.currentUser.role.label,
                         style: TextStyle(
                           color: verde,
                           fontWeight: FontWeight.bold,
@@ -97,28 +130,28 @@ class ProfileScreen extends StatelessWidget {
                 icono: Icons.person_outline,
                 titulo: 'Cuenta',
                 descripcion: 'Información personal y cuenta vinculada',
+                onTap: _openAccount,
               ),
               const SizedBox(height: 14),
               _tarjetaOpcion(
                 icono: Icons.shield_outlined,
                 titulo: 'Seguridad',
                 descripcion: 'Contraseña y privacidad de tu cuenta',
+                onTap: _openSecurity,
               ),
               const SizedBox(height: 14),
               _tarjetaOpcion(
                 icono: Icons.tune,
                 titulo: 'Preferencias',
                 descripcion: 'Notificaciones y configuración de la app',
+                onTap: _openPreferences,
               ),
               const SizedBox(height: 30),
               SizedBox(
                 width: double.infinity,
                 height: 58,
                 child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    Navigator.pop(context);
-                  },
+                  onPressed: widget.onSignOut,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF4A242C),
                     foregroundColor: const Color(0xFFFFB4AB),
@@ -153,49 +186,72 @@ class ProfileScreen extends StatelessWidget {
     required IconData icono,
     required String titulo,
     required String descripcion,
-  }) {
-    return Card(
-      color: tarjeta,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Row(
-          children: [
-            Container(
-              width: 46,
-              height: 46,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: tarjetaOscura,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icono, color: verde),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    titulo,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    descripcion,
-                    style: const TextStyle(color: secundario, fontSize: 13),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right, color: secundario),
-          ],
+    required VoidCallback onTap,
+  }) => Card(
+    color: tarjeta,
+    margin: EdgeInsets.zero,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+    child: ListTile(
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+      leading: Container(
+        width: 46,
+        height: 46,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(
+          color: tarjetaOscura,
+          shape: BoxShape.circle,
         ),
+        child: Icon(icono, color: verde),
+      ),
+      title: Text(
+        titulo,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 17,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      subtitle: Text(
+        descripcion,
+        style: const TextStyle(color: secundario, fontSize: 13),
+      ),
+      trailing: const Icon(Icons.chevron_right, color: secundario),
+    ),
+  );
+  Future<void> _openAccount() async {
+    final updatedName = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AccountSettingsScreen(
+          currentUser: widget.currentUser,
+          authRepository: widget.authRepository,
+        ),
+      ),
+    );
+    if (updatedName != null && mounted) {
+      setState(() => _displayName = updatedName);
+    }
+  }
+
+  void _openSecurity() {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SecuritySettingsScreen(
+          email: widget.currentUser.email,
+          authRepository: widget.authRepository,
+        ),
+      ),
+    );
+  }
+
+  void _openPreferences() {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            PreferencesSettingsScreen(repository: widget.preferencesRepository),
       ),
     );
   }
