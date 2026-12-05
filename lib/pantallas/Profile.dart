@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../domain/entities/flow_cash_user.dart';
+
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({
+    required this.currentUser,
+    required this.onSignOut,
+    super.key,
+  });
+
+  final FlowCashUser currentUser;
+  final Future<void> Function() onSignOut;
 
   static const Color fondo = Color(0xFF0D1322);
   static const Color tarjeta = Color(0xFF1A1F2F);
@@ -11,6 +20,14 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final initials = currentUser.displayName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .take(2)
+        .map((part) => part.isEmpty ? '' : part[0])
+        .join()
+        .toUpperCase();
+
     return Scaffold(
       backgroundColor: fondo,
       appBar: AppBar(
@@ -48,8 +65,8 @@ class ProfileScreen extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(color: verde, width: 3),
                       ),
-                      child: const Text(
-                        'AC',
+                      child: Text(
+                        initials,
                         style: TextStyle(
                           color: verde,
                           fontSize: 28,
@@ -58,8 +75,8 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
-                      'Alexandra Chen',
+                    Text(
+                      currentUser.displayName,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 24,
@@ -67,8 +84,8 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'alexandra.chen@flowcash.io',
+                    Text(
+                      currentUser.email,
                       style: TextStyle(color: secundario, fontSize: 15),
                     ),
                     const SizedBox(height: 18),
@@ -81,8 +98,8 @@ class ProfileScreen extends StatelessWidget {
                         color: tarjetaOscura,
                         borderRadius: BorderRadius.circular(18),
                       ),
-                      child: const Text(
-                        'Miembro FlowCash',
+                      child: Text(
+                        currentUser.role.label,
                         style: TextStyle(
                           color: verde,
                           fontWeight: FontWeight.bold,
@@ -115,10 +132,7 @@ class ProfileScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 58,
                 child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    Navigator.pop(context);
-                  },
+                  onPressed: onSignOut,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF4A242C),
                     foregroundColor: const Color(0xFFFFB4AB),

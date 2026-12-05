@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../domain/entities/flow_cash_user.dart';
 import 'List_debts.dart';
 import 'Profile.dart';
 import 'Record_expense.dart';
 import 'Record_income.dart';
 
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({
+    required this.currentUser,
+    required this.onSignOut,
+    super.key,
+  });
+
+  final FlowCashUser currentUser;
+  final Future<void> Function() onSignOut;
 
   static const Color fondo = Color(0xFF0D1322);
   static const Color tarjeta = Color(0xFF1A1F2F);
@@ -57,7 +65,12 @@ class DashboardScreen extends StatelessWidget {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const ProfileScreen()),
+                MaterialPageRoute(
+                  builder: (context) => ProfileScreen(
+                    currentUser: currentUser,
+                    onSignOut: onSignOut,
+                  ),
+                ),
               );
             },
             icon: Container(
@@ -85,10 +98,10 @@ class DashboardScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(28, 10, 28, 24),
           child: Column(
             children: [
-              const Row(
+              Row(
                 children: [
                   Text(
-                    'Bienvenida de nuevo, Alexandra',
+                    'Bienvenida de nuevo, ${currentUser.displayName}',
                     style: TextStyle(color: secundario, fontSize: 16),
                   ),
                 ],
@@ -199,7 +212,12 @@ class DashboardScreen extends StatelessWidget {
           if (indice == 3) {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const ProfileScreen()),
+              MaterialPageRoute(
+                builder: (context) => ProfileScreen(
+                  currentUser: currentUser,
+                  onSignOut: onSignOut,
+                ),
+              ),
             );
           }
         },
