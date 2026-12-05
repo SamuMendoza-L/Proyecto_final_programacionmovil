@@ -1,5 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import '../domain/repositories/auth_repository.dart';
@@ -53,7 +52,9 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
     } catch (error) {
-      if (mounted) _showMessage(_messageFor(error));
+      if (mounted) {
+        _showMessage(_messageFor(error));
+      }
     } finally {
       if (mounted) setState(() => _cargando = false);
     }
@@ -71,10 +72,13 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _cargando = true);
     try {
       await widget.repository.sendPasswordResetEmail(email);
-      if (mounted)
+      if (mounted) {
         _showMessage('Te enviamos un enlace para cambiar tu contraseña.');
+      }
     } catch (error) {
-      if (mounted) _showMessage(_messageFor(error));
+      if (mounted) {
+        _showMessage(_messageFor(error));
+      }
     } finally {
       if (mounted) setState(() => _cargando = false);
     }

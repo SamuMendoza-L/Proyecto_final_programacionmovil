@@ -3,7 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'data/repositories/firebase_auth_repository.dart';
 import 'firebase_options.dart';
-import 'pantallas/AuthGate.dart';
+import 'pantallas/auth_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
