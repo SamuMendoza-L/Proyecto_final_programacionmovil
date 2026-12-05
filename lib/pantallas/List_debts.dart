@@ -200,137 +200,12 @@ class _ListDebtsScreenState extends State<ListDebtsScreen> {
   );
 
   Future<void> _showAddDebtDialog() async {
-    final titleController = TextEditingController();
-    final amountController = TextEditingController();
-    final descriptionController = TextEditingController();
-    var dueDate = DateTime.now();
-    var saving = false;
-
     await showDialog<void>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: tarjeta,
-          title: const Text(
-            'Nueva deuda',
-            style: TextStyle(color: Colors.white),
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _dialogField(titleController, 'Nombre de la deuda'),
-                _dialogField(
-                  amountController,
-                  'Monto en COP',
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                ),
-                _dialogField(descriptionController, 'Descripción (opcional)'),
-                TextButton.icon(
-                  onPressed: () async {
-                    final selected = await showDatePicker(
-                      context: context,
-                      initialDate: dueDate,
-                      firstDate: DateTime.now(),
-                      lastDate: DateTime.now().add(const Duration(days: 3650)),
-                    );
-                    if (selected != null)
-                      setDialogState(() => dueDate = selected);
-                  },
-                  icon: const Icon(Icons.calendar_today, color: verde),
-                  label: Text(
-                    'Vence: ${_date(dueDate)}',
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: saving ? null : () => Navigator.pop(dialogContext),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton(
-              onPressed: saving
-                  ? null
-                  : () async {
-                      final amount = double.tryParse(
-                        amountController.text.replaceAll(',', '').trim(),
-                      );
-                      if (titleController.text.trim().isEmpty ||
-                          amount == null ||
-                          amount <= 0) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Escribe un nombre y un monto mayor que cero.',
-                            ),
-                          ),
-                        );
-                        return;
-                      }
-                      setDialogState(() => saving = true);
-                      try {
-                        await widget.repository.addDebt(
-                          widget.userId,
-                          title: titleController.text,
-                          amount: amount,
-                          dueDate: dueDate,
-                          description: descriptionController.text,
-                        );
-                        if (dialogContext.mounted) Navigator.pop(dialogContext);
-                      } catch (_) {
-                        setDialogState(() => saving = false);
-                        if (dialogContext.mounted) {
-                          ScaffoldMessenger.of(dialogContext).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'No se pudo guardar la deuda. Revisa tu conexión.',
-                              ),
-                            ),
-                          );
-                        }
-                      }
-                    },
-              child: saving
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Guardar'),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) =>
+          _AddDebtDialog(userId: widget.userId, repository: widget.repository),
     );
-    titleController.dispose();
-    amountController.dispose();
-    descriptionController.dispose();
   }
-
-  Widget _dialogField(
-    TextEditingController controller,
-    String label, {
-    TextInputType? keyboardType,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: TextField(
-      controller: controller,
-      keyboardType: keyboardType,
-      style: const TextStyle(color: Colors.white),
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: secundario),
-        enabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: secundario),
-        ),
-      ),
-    ),
-  );
 
   Widget _messageState({
     required IconData icon,
@@ -372,4 +247,143 @@ class _ListDebtsScreenState extends State<ListDebtsScreen> {
       '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
 
   static String _money(double value) => '\$${value.toStringAsFixed(2)} COP';
+}
+
+class _AddDebtDialog extends StatefulWidget {
+  const _AddDebtDialog({required this.userId, required this.repository});
+
+  final String userId;
+  final FinanceRepository repository;
+
+  @override
+  State<_AddDebtDialog> createState() => _AddDebtDialogState();
+}
+
+class _AddDebtDialogState extends State<_AddDebtDialog> {
+  static const Color tarjeta = Color(0xFF1A1F2F);
+  static const Color secundario = Color(0xFFC0C6DD);
+  static const Color verde = Color(0xFFB2F722);
+
+  final _titleController = TextEditingController();
+  final _amountController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  DateTime _dueDate = DateTime.now();
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _amountController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    backgroundColor: tarjeta,
+    title: const Text('Nueva deuda', style: TextStyle(color: Colors.white)),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _field(_titleController, 'Nombre de la deuda'),
+          _field(
+            _amountController,
+            'Monto en COP',
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          ),
+          _field(_descriptionController, 'Descripción (opcional)'),
+          TextButton.icon(
+            onPressed: _saving ? null : _selectDate,
+            icon: const Icon(Icons.calendar_today, color: verde),
+            label: Text(
+              'Vence: ${_formatDate(_dueDate)}',
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: _saving ? null : () => Navigator.pop(context),
+        child: const Text('Cancelar'),
+      ),
+      FilledButton(
+        onPressed: _saving ? null : _save,
+        child: _saving
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Text('Guardar'),
+      ),
+    ],
+  );
+
+  Widget _field(
+    TextEditingController controller,
+    String label, {
+    TextInputType? keyboardType,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: const TextStyle(color: secundario),
+        enabledBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: secundario),
+        ),
+      ),
+    ),
+  );
+
+  Future<void> _selectDate() async {
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: _dueDate,
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 3650)),
+    );
+    if (selected == null || !mounted) return;
+    setState(() => _dueDate = selected);
+  }
+
+  Future<void> _save() async {
+    final amount = double.tryParse(
+      _amountController.text.replaceAll(',', '').trim(),
+    );
+    if (_titleController.text.trim().isEmpty || amount == null || amount <= 0) {
+      _showMessage('Escribe un nombre y un monto mayor que cero.');
+      return;
+    }
+
+    setState(() => _saving = true);
+    try {
+      await widget.repository.addDebt(
+        widget.userId,
+        title: _titleController.text,
+        amount: amount,
+        dueDate: _dueDate,
+        description: _descriptionController.text,
+      );
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      _showMessage('No se pudo guardar la deuda. Revisa tu conexión.');
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  static String _formatDate(DateTime date) =>
+      '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
 }
